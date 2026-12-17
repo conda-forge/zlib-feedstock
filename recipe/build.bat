@@ -37,8 +37,16 @@ if NOT "%CONDA_BUILD_CROSS_COMPILATION%" == "1" (
 :: Copy built zlibwapi.dll with the same name provided by http://www.winimage.com/zLibDll/
 :: This is needed for example for cuDNN
 :: https://docs.nvidia.com/deeplearning/cudnn/install-guide/index.html#install-zlib-windows
-copy "zlibwapi.dll" "%LIBRARY_BIN%\zlibwapi.dll" || exit 1
-copy "zlibwapi.lib" "%LIBRARY_LIB%\zlibwapi.lib" || exit 1
+:: rattler-build may not pre-create Library\{bin,lib} the way conda-build does.
+if not exist "%LIBRARY_BIN%" mkdir "%LIBRARY_BIN%" || exit 1
+if not exist "%LIBRARY_LIB%" mkdir "%LIBRARY_LIB%" || exit 1
+if not exist "zlibwapi.lib" (
+  echo ERROR: zlibwapi.lib not found in %CD% after zlibwapi build
+  dir /b *.dll *.lib 2>NUL
+  exit 1
+)
+copy /Y "zlibwapi.dll" "%LIBRARY_BIN%\zlibwapi.dll" || exit 1
+copy /Y "zlibwapi.lib" "%LIBRARY_LIB%\zlibwapi.lib" || exit 1
 
 del /f /q CMakeCache.txt
 
